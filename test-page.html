@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ChainExplain Test Page</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    
+    .container {
+      background: white;
+      border-radius: 20px;
+      padding: 40px;
+      max-width: 600px;
+      width: 100%;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    }
+    
+    h1 {
+      color: #111827;
+      margin-bottom: 10px;
+      font-size: 32px;
+    }
+    
+    .subtitle {
+      color: #6b7280;
+      margin-bottom: 30px;
+      font-size: 16px;
+    }
+    
+    .section {
+      background: #f9fafb;
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 20px;
+      border: 2px solid #e5e7eb;
+    }
+    
+    .section h2 {
+      color: #374151;
+      font-size: 18px;
+      margin-bottom: 15px;
+    }
+    
+    button {
+      width: 100%;
+      padding: 14px;
+      background: #7c3aed;
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      margin-bottom: 10px;
+    }
+    
+    button:hover {
+      background: #6d28d9;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(124, 58, 237, 0.4);
+    }
+    
+    button:active {
+      transform: translateY(0);
+    }
+    
+    .status {
+      padding: 12px;
+      border-radius: 8px;
+      margin-top: 15px;
+      font-size: 14px;
+      display: none;
+    }
+    
+    .status.success {
+      background: #dcfce7;
+      color: #166534;
+      border: 1px solid #86efac;
+      display: block;
+    }
+    
+    .status.error {
+      background: #fee2e2;
+      color: #991b1b;
+      border: 1px solid #fca5a5;
+      display: block;
+    }
+    
+    .status.info {
+      background: #dbeafe;
+      color: #1e40af;
+      border: 1px solid #93c5fd;
+      display: block;
+    }
+    
+    .note {
+      background: #fffbeb;
+      border-left: 4px solid #f59e0b;
+      padding: 12px;
+      border-radius: 6px;
+      margin-top: 20px;
+      font-size: 13px;
+      color: #92400e;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🧠 ChainExplain Test Page</h1>
+    <p class="subtitle">Test the extension's wallet connection and transaction interception</p>
+    
+    <div class="section">
+      <h2>🔌 Test 1: Wallet Connection</h2>
+      <p style="color: #6b7280; font-size: 14px; margin-bottom: 15px;">
+        Click to trigger a wallet connection request. ChainExplain will analyze this page with AI.
+      </p>
+      <button onclick="testWalletConnection()">Connect Wallet</button>
+      <div id="connection-status" class="status"></div>
+    </div>
+    
+    <div class="section">
+      <h2>📝 Test 2: Contract Transaction</h2>
+      <p style="color: #6b7280; font-size: 14px; margin-bottom: 15px;">
+        Simulate a transaction to USDT contract. ChainExplain will analyze it with AI and show pros/cons.
+      </p>
+      <button onclick="testContractTransaction()">Send Transaction to USDT</button>
+      <div id="transaction-status" class="status"></div>
+    </div>
+    
+    <div class="section">
+      <h2>🚨 Test 3: Suspicious Contract</h2>
+      <p style="color: #6b7280; font-size: 14px; margin-bottom: 15px;">
+        Test with a random/suspicious contract address to see high-risk warnings.
+      </p>
+      <button onclick="testSuspiciousContract()">Send to Unknown Contract</button>
+      <div id="suspicious-status" class="status"></div>
+    </div>
+    
+    <div class="note">
+      <strong>📌 Note:</strong> Make sure MetaMask is installed and the ChainExplain extension is loaded. 
+      The backend should be running on port 3000.
+    </div>
+  </div>
+  
+  <script>
+    async function testWalletConnection() {
+      const statusEl = document.getElementById('connection-status');
+      statusEl.className = 'status info';
+      statusEl.textContent = '⏳ Requesting wallet connection...';
+      
+      try {
+        if (typeof window.ethereum === 'undefined') {
+          statusEl.className = 'status error';
+          statusEl.textContent = '❌ MetaMask not detected. Please install MetaMask.';
+          return;
+        }
+        
+        const accounts = await window.ethereum.request({ 
+          method: 'eth_requestAccounts' 
+        });
+        
+        statusEl.className = 'status success';
+        statusEl.textContent = `✅ Connected! Address: ${accounts[0].slice(0, 10)}...${accounts[0].slice(-8)}`;
+      } catch (error) {
+        statusEl.className = 'status error';
+        statusEl.textContent = `❌ ${error.message}`;
+      }
+    }
+    
+    async function testContractTransaction() {
+      const statusEl = document.getElementById('transaction-status');
+      statusEl.className = 'status info';
+      statusEl.textContent = '⏳ Preparing transaction...';
+      
+      try {
+        if (typeof window.ethereum === 'undefined') {
+          statusEl.className = 'status error';
+          statusEl.textContent = '❌ MetaMask not detected. Please install MetaMask.';
+          return;
+        }
+        
+        // USDT contract address
+        const usdtAddress = '0xdAC17F958D2ee523a2206206994597C13D831ec7';
+        
+        // Get current account
+        const accounts = await window.ethereum.request({ 
+          method: 'eth_requestAccounts' 
+        });
+        
+        // Send a transaction (ChainExplain will intercept this!)
+        const txHash = await window.ethereum.request({
+          method: 'eth_sendTransaction',
+          params: [{
+            from: accounts[0],
+            to: usdtAddress,
+            data: '0xa9059cbb000000000000000000000000742d35cc6634c0532925a3b844bc9e7595f0000000000000000000000000000000000000000000000000000000000000000001',
+            value: '0x0'
+          }]
+        });
+        
+        statusEl.className = 'status success';
+        statusEl.textContent = `✅ Transaction sent! Hash: ${txHash.slice(0, 20)}...`;
+      } catch (error) {
+        if (error.message.includes('ChainExplain')) {
+          statusEl.className = 'status info';
+          statusEl.textContent = `🛡️ ${error.message}`;
+        } else {
+          statusEl.className = 'status error';
+          statusEl.textContent = `❌ ${error.message}`;
+        }
+      }
+    }
+    
+    async function testSuspiciousContract() {
+      const statusEl = document.getElementById('suspicious-status');
+      statusEl.className = 'status info';
+      statusEl.textContent = '⏳ Preparing transaction...';
+      
+      try {
+        if (typeof window.ethereum === 'undefined') {
+          statusEl.className = 'status error';
+          statusEl.textContent = '❌ MetaMask not detected. Please install MetaMask.';
+          return;
+        }
+        
+        // Random unverified contract
+        const suspiciousAddress = '0x1234567890123456789012345678901234567890';
+        
+        const accounts = await window.ethereum.request({ 
+          method: 'eth_requestAccounts' 
+        });
+        
+        const txHash = await window.ethereum.request({
+          method: 'eth_sendTransaction',
+          params: [{
+            from: accounts[0],
+            to: suspiciousAddress,
+            data: '0xabcdef',
+            value: '0x0'
+          }]
+        });
+        
+        statusEl.className = 'status success';
+        statusEl.textContent = `✅ Transaction sent! Hash: ${txHash.slice(0, 20)}...`;
+      } catch (error) {
+        if (error.message.includes('ChainExplain')) {
+          statusEl.className = 'status info';
+          statusEl.textContent = `🛡️ ${error.message}`;
+        } else {
+          statusEl.className = 'status error';
+          statusEl.textContent = `❌ ${error.message}`;
+        }
+      }
+    }
+    
+    // Log when page loads
+    console.log('🧪 ChainExplain Test Page Loaded');
+    console.log('📍 Current URL:', window.location.href);
+    console.log('🔍 MetaMask detected:', typeof window.ethereum !== 'undefined');
+  </script>
+</body>
+</html>
